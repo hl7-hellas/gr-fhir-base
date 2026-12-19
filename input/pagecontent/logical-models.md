@@ -1,7 +1,5 @@
 
-### Logical models
-
-## Patient
+### Patient
 
 Logical model of Greek patient record sufficiently represents patient in all use cases.
 
@@ -18,7 +16,7 @@ Logical model of Greek patient record sufficiently represents patient in all use
 </figure>
 <br clear="all"/>
 
-## Professional
+### Professional
 
 Logical model of Greek professional record sufficiently represents healthcare professional in all use cases.
 
@@ -35,7 +33,7 @@ Logical model of Greek professional record sufficiently represents healthcare pr
 </figure>
 <br clear="all"/>
 
-## Provider
+### Provider
 
 Logical model of Greek provider record sufficiently represents healthcare provider in all use cases.
 
@@ -52,7 +50,7 @@ Logical model of Greek provider record sufficiently represents healthcare provid
 </figure>
 <br clear="all"/>
 
-## Service
+### Service
 
 Logical model of Greek service record sufficiently represents healthcare service in all use cases.
 
