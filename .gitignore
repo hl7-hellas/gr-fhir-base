@@ -10,6 +10,7 @@ output
 temp
 template
 translations
+Requirements-fromNarrative.json
 hl7-hellas-fhir-template/**/.index.db
 hl7-hellas-fhir-template/**/.index.json
 
