@@ -16,3 +16,11 @@
 	--footer-container-bg-color: #003291;
 	--footer-container-color: #232323;
 }
+
+/* Search icon in the header, beside the FHIR logo. fhir.base.template floated it right in cqf.css;
+   fhir2.base.template no longer loads that stylesheet, so the rule lives here (same rule as its hl7.css). */
+#hl7-search {
+	line-height: 50px;
+	float: var(--ig-right);
+	margin-top: 4px;
+}
