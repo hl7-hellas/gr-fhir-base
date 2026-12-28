@@ -1,7 +1,10 @@
 
+{% comment %}With a multi-language template the pages are generated in per-language folders, while the download files stay at the site root{% endcomment %}
+{% assign rootpath = '' %}{% if site.data.languages.hasTranslations %}{% assign rootpath = '../' %}{% endif %}
+
 ### Validation
 
-To validate resources against profiles use the [FHIR Validator](https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar) with the [IG package downloaded from the IG site (./package.tgz)](package.tgz):
+To validate resources against profiles use the [FHIR Validator](https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar) with the [IG package downloaded from the IG site (./package.tgz)]({{rootpath}}package.tgz):
 
 ```sh
 # Get validator_cli.jar
