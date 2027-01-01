@@ -1,0 +1,107 @@
+name: Build
+
+# Builds the guide with the IG Publisher and fails when the QA report has errors.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Tool versions are pinned so that every build gives the same result.
+  # To move to a new IG Publisher, change the version and the SHA-256 of its publisher.jar together.
+  PUBLISHER_VERSION: "3.0.12"
+  PUBLISHER_SHA256: "3d33d72c150fef1b2f9c9b1fcd81673621d96bd0a2f156425237419f5aaef0a8"
+  SUSHI_VERSION: "3.21.1"
+  JEKYLL_VERSION: "4.4.1"
+
+jobs:
+  build:
+    name: Build and check QA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Install SUSHI, Jekyll and Graphviz
+        run: |
+          npm install --global "fsh-sushi@${SUSHI_VERSION}"
+          gem install jekyll --version "${JEKYLL_VERSION}" --no-document
+          sudo apt-get update
+          sudo apt-get install --yes graphviz
+
+      - name: Cache FHIR packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.fhir/packages
+          key: fhir-packages-${{ hashFiles('sushi-config.yaml') }}
+          restore-keys: fhir-packages-
+
+      - name: Download the IG Publisher
+        run: |
+          curl --fail --location --silent --show-error \
+            --output input-cache/publisher.jar \
+            "https://github.com/HL7/fhir-ig-publisher/releases/download/${PUBLISHER_VERSION}/publisher.jar"
+          echo "${PUBLISHER_SHA256}  input-cache/publisher.jar" | sha256sum --check
+
+      - name: Build the guide
+        run: java -Xmx4g -jar input-cache/publisher.jar -ig ig.ini
+
+      - name: Check the QA report
+        if: always()
+        run: |
+          if [ ! -f output/qa.json ]; then
+            echo "The build did not produce output/qa.json." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          errs=$(jq '.errs' output/qa.json)
+          warnings=$(jq '.warnings' output/qa.json)
+          hints=$(jq '.hints' output/qa.json)
+          echo "QA: ${errs} errors, ${warnings} warnings, ${hints} hints" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${errs}" != "0" ]; then
+            echo "The QA report has errors. See the qa-report artifact." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Upload the QA report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-report
+          path: output/qa*
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload the built guide
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: guide
+          path: |
+            output
+            !output/qa*
+          retention-days: 14
