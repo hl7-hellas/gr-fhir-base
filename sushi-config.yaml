@@ -30,6 +30,10 @@ extension:
 
 dependencies:
   hl7.fhir.eu.base-r5: 0.1.0
+  # Pinned: 7.6.0 adds relative web-source links that IG Publisher 3.0.11 renders
+  # as local links, so the build halts on a broken link. Remove the pin once a
+  # later hl7.terminology or Publisher release fixes this.
+  hl7.terminology.r5: 7.5.0
 
 pages:
   index.md:
